@@ -44,3 +44,11 @@ Var olmayan bir kullanıcıyla doğrulama yapmayı test etme.
 Yanlış şifreyle doğrulama yapmayı test etme.
 Kullanıcı listesinin doğru şekilde görüntülenmesini test etme.
 """
+
+# 3. Tekrarlanan kullanıcı testi
+def test_duplicate_user(setup_database):
+    result1 = add_user("Ahmet", "ahmet@example.com", "123456")
+    result2 = add_user("Ahmet", "ali@example.com", "654321")
+
+    assert result1 is True
+    assert result2 is False
