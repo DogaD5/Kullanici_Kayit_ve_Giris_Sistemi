@@ -44,3 +44,8 @@ Var olmayan bir kullanıcıyla doğrulama yapmayı test etme.
 Yanlış şifreyle doğrulama yapmayı test etme.
 Kullanıcı listesinin doğru şekilde görüntülenmesini test etme.
 """
+# 5. Var olmayan kullanıcı testi
+def test_nonexistent_user(setup_database):
+    result = authenticate_user("Bilinmeyen", "123456")
+
+    assert result is False
