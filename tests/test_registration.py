@@ -34,11 +34,18 @@ def test_create_db(connection):
 
 # 2. Yeni kullanıcı ekleme testi
 def test_add_new_user(connection):
-    add_user('testuser', 'testuser@example.com', 'password123')
+    result = add_user("Ahmet", "ahmet@example.com", "123456")
+
+    assert result is True
 
     cursor = connection.cursor()
-    cursor.execute("SELECT * FROM users WHERE username='testuser';")
+    cursor.execute(
+        "SELECT username, email FROM users WHERE username=?",
+        ("Ahmet",)
+    )
 
     user = cursor.fetchone()
 
     assert user is not None
+    assert user[0] == "Ahmet"
+    assert user[1] == "ahmet@example.com"
