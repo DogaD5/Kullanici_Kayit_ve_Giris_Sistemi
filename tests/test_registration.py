@@ -3,18 +3,13 @@ import sqlite3
 import os
 from registration.registration import create_db, add_user, authenticate_user, display_users
 
-@pytest.fixture(scope="module")
-def setup_database():
-    """Testlerden önce veri tabanını oluşturmak ve testlerden sonra temizlemek için kullanılan test düzeneği."""
+@pytest.fixture
+def setup_database(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     create_db()
-    yield
-    try:
-        os.remove('users.db')
-    except PermissionError:
-        pass
 
 @pytest.fixture
-def connection():
+def connection(setup_database):
     """Test sırasında veri tabanı bağlantısı oluşturur ve testten sonra bağlantıyı kapatır."""
     conn = sqlite3.connect('users.db')
     yield conn
@@ -44,3 +39,10 @@ Var olmayan bir kullanıcıyla doğrulama yapmayı test etme.
 Yanlış şifreyle doğrulama yapmayı test etme.
 Kullanıcı listesinin doğru şekilde görüntülenmesini test etme.
 """
+# 4. Başarılı giriş testi
+def test_successful_login(setup_database):
+    assert add_user("Ahmet", "ahmet@example.com", "123456")
+
+    result = authenticate_user("Ahmet", "123456")
+
+    assert result is True
