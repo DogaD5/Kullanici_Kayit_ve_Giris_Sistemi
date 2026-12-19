@@ -44,3 +44,10 @@ Var olmayan bir kullanıcıyla doğrulama yapmayı test etme.
 Yanlış şifreyle doğrulama yapmayı test etme.
 Kullanıcı listesinin doğru şekilde görüntülenmesini test etme.
 """
+# 6. Yanlış şifre testi
+def test_wrong_password(setup_database):
+    assert add_user("Ahmet", "ahmet@example.com", "123456")
+
+    result = authenticate_user("Ahmet", "yanlissifre")
+
+    assert result is False
