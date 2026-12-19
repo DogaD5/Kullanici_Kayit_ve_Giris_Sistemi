@@ -1,25 +1,19 @@
 import pytest
 import sqlite3
-import os
 from registration.registration import create_db, add_user, authenticate_user, display_users
 
-@pytest.fixture(scope="module")
-def setup_database():
-    """Testlerden önce veri tabanını oluşturmak ve testlerden sonra temizlemek için kullanılan test düzeneği."""
-    create_db()
-    yield
-    try:
-        os.remove('users.db')
-    except PermissionError:
-        pass
 
 @pytest.fixture
-def connection():
-    """Test sırasında veri tabanı bağlantısı oluşturur ve testten sonra bağlantıyı kapatır."""
+def setup_database(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    create_db()
+
+
+@pytest.fixture
+def connection(setup_database):
     conn = sqlite3.connect('users.db')
     yield conn
     conn.close()
-
 
 def test_create_db(setup_database, connection):
     """Veri tabanı ve 'users' tablosunun oluşturulmasını test eder."""
@@ -44,3 +38,18 @@ Var olmayan bir kullanıcıyla doğrulama yapmayı test etme.
 Yanlış şifreyle doğrulama yapmayı test etme.
 Kullanıcı listesinin doğru şekilde görüntülenmesini test etme.
 """
+# 7. Kullanıcı listeleme testi
+def test_display_users(setup_database, capsys):
+    assert add_user("Ahmet", "ahmet@example.com", "123456")
+    assert add_user("Ayse", "ayse@example.com", "654321")
+
+    display_users()
+
+    captured = capsys.readouterr()
+
+    assert "Ahmet" in captured.out
+    assert "ahmet@example.com" in captured.out
+    assert "Ayse" in captured.out
+    assert "ayse@example.com" in captured.out
+    assert "123456" not in captured.out
+    assert "654321" not in captured.out
